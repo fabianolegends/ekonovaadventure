@@ -1,4 +1,4 @@
-const CACHE = 'achei-nav-v2';
+const CACHE = 'achei-nav-v3';
 const FILES = ['index.html', 'app.js', 'geo.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png',
   'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/pmtiles.js', 'vendor/basemaps.js',
   'sprites/light.json', 'sprites/light.png', 'sprites/light@2x.json', 'sprites/light@2x.png',

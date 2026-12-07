@@ -43,5 +43,15 @@
     return near || best;
   }
   const climbDone = (t, m) => t.up[m.i] + m.f * (t.up[m.i + 1] - t.up[m.i]);
-  g.Geo = { dist, buildTrack, match, climbDone };
+  /* Ponto da rota correspondente a um resultado de match, e para que lado ele fica. */
+  function pointAt(t, m) {
+    const a = t.pts[m.i], b = t.pts[m.i + 1];
+    return { lat: a.lat + m.f * (b.lat - a.lat), lon: a.lon + m.f * (b.lon - a.lon) };
+  }
+  const SIDES = ['norte', 'nordeste', 'leste', 'sudeste', 'sul', 'sudoeste', 'oeste', 'noroeste'];
+  function direction(from, to) {
+    const deg = Math.atan2((to.lon - from.lon) * Math.cos(from.lat * K), to.lat - from.lat) / K;
+    return SIDES[Math.round((deg + 360) / 45) % 8];
+  }
+  g.Geo = { dist, buildTrack, match, climbDone, pointAt, direction };
 })(typeof window === 'undefined' ? module.exports : window);

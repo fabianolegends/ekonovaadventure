@@ -158,7 +158,15 @@ function beep() {
   } catch {}
   navigator.vibrate?.([300, 150, 300]);
 }
-function showAlert(t, ok) { const a = $('alert'); a.textContent = t; a.className = ok ? 'ok' : ''; a.hidden = false; }
+function showAlert(t, kind, link) {
+  const a = $('alert');
+  a.textContent = t; a.className = kind || ''; a.hidden = false;
+  if (!link) return;
+  const l = document.createElement('a');
+  l.href = link; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Como chegar ao início';
+  a.append(l);
+}
+const meters = m => (m < 1000 ? `${Math.round(m)} m` : `${km(m)} km`);
 function hideAlert() { $('alert').hidden = true; }
 
 function onFix(pos) {
@@ -180,22 +188,30 @@ function onFix(pos) {
   const m = Geo.match(track, me, progress);
   const limit = 40 + c.accuracy / 2;
   if (m.off > limit) {
+    const side = Geo.direction(me, Geo.pointAt(track, m));
+    // Ainda não entrou na rota: orientar, sem alarme.
+    if (progress == null) {
+      const s = track.pts[0];
+      return showAlert(`Você está a ${meters(m.off)} da rota, que fica a ${side}`, 'info',
+        `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}`);
+    }
     offCount++;
     if (offCount >= 3) {
       if (!isOff) beep();
       isOff = true;
-      showAlert(`FORA DA ROTA · ${Math.round(m.off)} m do traçado`);
+      showAlert(`FORA DA ROTA · volte ${meters(m.off)} para ${side}`);
     }
     return;
   }
   offCount = 0;
-  if (isOff) { isOff = false; hideAlert(); }
+  isOff = false;
+  hideAlert();
   progress = m.along;
   $('done').textContent = km(progress);
   $('left').textContent = km(track.total - progress);
   $('climb').textContent = Math.round(track.gain - Geo.climbDone(track, m));
   if (track.total - progress < 40) {
-    showAlert('Você chegou ao fim da rota', true);
+    showAlert('Você chegou ao fim da rota', 'ok');
     const id = $('route').value;
     // Só conta se a gravação cobre a maior parte da rota.
     const andado = rec.reduce((s, p, i) => (i ? s + Geo.dist(rec[i - 1], p) : 0), 0);
