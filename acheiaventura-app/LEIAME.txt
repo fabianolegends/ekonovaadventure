@@ -1,0 +1,26 @@
+ACHEI AVENTURA - cópia editável com navegação offline
+
+PUBLICAR
+  Os arquivos publicados ficam em public/acheiaventura-assets/app/.
+  Endereco: https://www.ekonovaadv.com.br/acheiaventura-assets/app/index.html
+  O app original nao e alterado. A copia usa o style.css, o logo, as fotos e os GPX de acheiaventura-assets/.
+
+EDITAR
+  Textos de cidades e rotas: src/dados.js
+  Telas: src/telas.jsx, src/social.jsx, src/main.jsx
+  Gerar de novo (nesta pasta, com Node.js):  npm install && npm run build
+  Depois de publicar mudanças, troque achei-app-v1 por v2 em public/acheiaventura-assets/app/sw.js.
+
+MAPA DE FUNDO OFFLINE (uma vez)
+  Baixe "pmtiles": https://github.com/protomaps/go-pmtiles/releases
+  Veja uma data recente em https://maps.protomaps.com/builds e rode (troque AAAAMMDD):
+  pmtiles extract https://build.protomaps.com/AAAAMMDD.pmtiles serra.pmtiles --bbox=-51.15,-29.45,-50.98,-29.27
+  Coloque serra.pmtiles em public/acheiaventura-assets/app/navegar/mapas/.
+
+NO CELULAR
+  Com internet: abra o link, adicione à tela de início, entre em Mapa > Navegar > "Baixar p/ offline".
+  Teste em modo avião antes de usar em campo.
+
+LIMITES
+  GPS para com a tela apagada. Sem instruções de curva nem recálculo.
+  Premium, Guardião, comunidade, parceiros e rankings continuam sendo demonstração.
