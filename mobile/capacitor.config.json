@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.ekonovaadv.acheiaventura",
+  "appName": "Achei Aventura",
+  "webDir": "www",
+  "android": { "useLegacyBridge": true }
+}

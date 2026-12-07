@@ -1,4 +1,4 @@
-const CACHE = 'achei-app-v1';
+const CACHE = 'achei-app-v2';
 const A = '/acheiaventura-assets/';
 const ESSENCIAIS = ['index.html', 'app.bundle.js', 'manifest.webmanifest', A + 'style.css'];
 const IMAGENS = ['achei-aventura-logo.png', 'malakoff/capa.webp', 'malakoff/araucarias.jpeg', 'malakoff/paredao.jpg', 'malakoff/vista.jpg',

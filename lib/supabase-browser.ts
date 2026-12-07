@@ -461,3 +461,15 @@ export async function createContactLog(input: Pick<ContactLogRecord, "client_id"
   if (!response.ok) throw new Error(payload.message ?? "Não foi possível registrar o contato.");
   return payload[0] as ContactLogRecord;
 }
+
+export async function requestAccountDeletion() {
+  const session = await getValidClientSession();
+  if (!session) throw new Error("Entre novamente para pedir a exclusão.");
+  const response = await fetch(endpoint("/rest/v1/account_deletion_requests"), {
+    method: "POST",
+    headers: { apikey: key!, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: "{}",
+  });
+  // 409: já existe um pedido desta conta.
+  if (!response.ok && response.status !== 409) throw new Error("Não foi possível registrar o pedido. Escreva para contato@ekonovaadv.com.br.");
+}

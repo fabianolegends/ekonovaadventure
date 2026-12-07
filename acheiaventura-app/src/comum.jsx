@@ -18,3 +18,9 @@ export function useSalvo(chave, inicial) {
   return [v, setV];
 }
 export const abrirNavegacao = id => { location.href = 'navegar/index.html?rota=' + id; };
+
+// No app instalado (iOS/Android) as páginas do site abrem num navegador por cima do app.
+export const abrirSite = caminho => {
+  if (window.Native) window.Native.open('https://www.ekonovaadv.com.br' + caminho);
+  else location.href = caminho;
+};

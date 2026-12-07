@@ -221,28 +221,35 @@ function onFix(pos) {
 }
 const onGpsError = e => say(e.code === 1 ? 'Permita o acesso à localização para navegar.' : 'Sem posição do GPS ainda…');
 
+// No app instalado o GPS continua com a tela apagada; no navegador, só com ela ligada.
+const gps = {
+  iniciar: (ok, erro) => window.Native ? window.Native.iniciarGps(ok, erro)
+    : navigator.geolocation.watchPosition(ok, erro, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }),
+  parar: id => window.Native ? window.Native.pararGps() : navigator.geolocation.clearWatch(id)
+};
 async function keepAwake() {
+  if (window.Native) return;
   try { lock = await navigator.wakeLock?.request('screen'); } catch {}
 }
 document.addEventListener('visibilitychange', () => { if (watch != null && !document.hidden) keepAwake(); });
 
 $('go').onclick = () => {
   if (watch != null) {
-    navigator.geolocation.clearWatch(watch); watch = null;
+    gps.parar(watch); watch = null;
     lock?.release(); lock = null; hideAlert();
     $('go').textContent = 'INICIAR NAVEGAÇÃO';
     return say('Navegação encerrada. Exporte o GPX se quiser guardar o percurso.');
   }
-  if (!navigator.geolocation) return say('Este aparelho não oferece localização.');
+  if (!window.Native && !navigator.geolocation) return say('Este aparelho não oferece localização.');
   if (rec.length && !confirm('Há um percurso gravado. OK continua a mesma gravação; Cancelar começa outra.')) {
     rec = []; store.set('rec', rec); progress = null; drawTrack();
   }
   try { audio = audio || new AudioContext(); audio.resume(); } catch {}
   follow = true;
-  watch = navigator.geolocation.watchPosition(onFix, onGpsError, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+  watch = gps.iniciar(onFix, onGpsError);
   keepAwake();
   $('go').textContent = 'PARAR';
-  say('Procurando satélites… mantenha o app aberto e a tela ligada.');
+  say(window.Native ? 'Procurando satélites…' : 'Procurando satélites… mantenha o app aberto e a tela ligada.');
 };
 map.on('dragstart', () => { follow = false; });
 $('center').onclick = () => {
@@ -300,15 +307,29 @@ $('file').onchange = async () => {
 $('export').onclick = () => {
   if (rec.length < 2) return say('Ainda não há percurso gravado.');
   const body = rec.map(p => `<trkpt lat="${p.lat}" lon="${p.lon}"><ele>${p.ele.toFixed(1)}</ele><time>${new Date(p.t).toISOString()}</time></trkpt>`).join('\n');
+  const gpx = (`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Achei Aventura" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Meu percurso</name><trkseg>\n${body}\n</trkseg></trk></gpx>`);
+  if (window.Native) return window.Native.compartilhar('meu-percurso.gpx', gpx).catch(e => say('Não consegui exportar: ' + e.message));
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Achei Aventura" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Meu percurso</name><trkseg>\n${body}\n</trkseg></trk></gpx>`], { type: 'application/gpx+xml' }));
+  a.href = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }));
   a.download = 'meu-percurso.gpx';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 };
 $('route').onchange = () => openRoute($('route').value);
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => say('Uso offline indisponível neste navegador.'));
+// No app instalado o mapa já vem junto: grava no aparelho na primeira abertura.
+async function mapaEmbutido() {
+  $('offline').hidden = true;
+  try {
+    if (await idb('readonly', s => s.get('map-versao')) === window.Native.versao) return;
+    const res = await fetch(MAP_URL);
+    if (!res.ok) return;
+    await saveMap(await res.blob());
+    await idb('readwrite', s => s.put(window.Native.versao, 'map-versao'));
+  } catch (e) { say('Não consegui preparar o mapa: ' + e.message); }
+}
+if (window.Native) mapaEmbutido();
+else if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => say('Uso offline indisponível neste navegador.'));
 listRoutes();
 loadBasemap();
 openRoute(new URLSearchParams(location.search).get('rota') || store.get('route', 'nova'));

@@ -22,5 +22,4 @@ NO CELULAR
   Teste em modo avião antes de usar em campo.
 
 LIMITES
-  GPS para com a tela apagada. Sem instruções de curva nem recálculo.
-  Premium, Guardião, comunidade, parceiros e rankings continuam sendo demonstração.
+  No navegador o GPS para com a tela apagada; no app instalado (pasta mobile/) ele continua. Sem instrucoes de curva.

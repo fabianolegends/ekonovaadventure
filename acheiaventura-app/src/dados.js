@@ -1,14 +1,8 @@
-// Conteúdo do app. Edite aqui para mudar cidades, rotas e fichas.
-const campos = ['id', 'name', 'short', 'focus', 'rating', 'reviews', 'routes', 'points', 'size', 'route', 'mode', 'distance', 'climb', 'time', 'terrain'];
+// Conteúdo do app. Só entram rotas com GPX gravado em campo.
 export const cidades = [
-  ['nova', 'Nova Petrópolis', 'Nova Petrópolis', 'Cicloturismo & natureza', '4,8', 126, 5, 18, '42 MB', 'Rota Malakoff', 'Cicloturismo · dificuldade baixa', '21,71 km', '+414 m', '2h00', 'Estrada de terra · acesso público'],
-  ['nove', 'Nova Petrópolis', '9 Colônias', 'Carro & cicloturismo', '4,9', 48, 1, 12, '64 MB', 'Rota 9 Colônias', 'Carro · Bike difícil', '38,98 km', '+1.010 m', '3h bike', '75% terra · 25% asfalto'],
-  ['canela', 'Canela', 'Canela', 'Natureza & aventura', '4,9', 204, 19, 54, '72 MB', 'Volta dos Vales', 'Bike · moderada', '32,4 km', '+640 m', '3h05', 'Terra compactada e asfalto'],
-  ['gramado', 'Gramado', 'Gramado', 'Sabores & experiências', '4,8', 312, 16, 72, '61 MB', 'Rota dos Pinheiros', 'Caminhada · leve', '12,2 km', '+230 m', '2h40', 'Parques e estradas locais'],
-  ['sao-chico', 'São Francisco de Paula', 'São Chico', 'Campos & estradas livres', '4,9', 96, 27, 49, '83 MB', 'Campos de Cima', 'Gravel · desafiadora', '58,8 km', '+1.020 m', '5h20', 'Campos, pedra e estradas rurais'],
-  ['bento', 'Bento Gonçalves', 'Bento', 'Vinhos & paisagens', '4,8', 281, 18, 67, '69 MB', 'Caminhos do Vinho', 'Bike · moderada', '41,8 km', '+690 m', '4h10', 'Paralelepípedo e interior'],
-  ['cambara', 'Cambará do Sul', 'Cambará', 'Cânions & travessias', '4,9', 154, 21, 43, '92 MB', 'Travessia dos Cânions', 'Trekking · desafiadora', '18,7 km', '+510 m', '6h00', 'Campos de altitude e trilha']
-].map(v => Object.fromEntries(campos.map((c, i) => [c, v[i]])));
+  { id: 'nova', name: 'Nova Petrópolis', short: 'Malakoff', focus: 'Cicloturismo & natureza', route: 'Rota Malakoff', mode: 'Cicloturismo · dificuldade baixa', distance: '21,71 km', climb: '+414 m', time: '2h00' },
+  { id: 'nove', name: 'Nova Petrópolis', short: '9 Colônias', focus: 'Carro & cicloturismo', route: 'Rota 9 Colônias', mode: 'Carro · Bike difícil', distance: '38,98 km', climb: '+1.010 m', time: '3h bike' }
+];
 
 const A = '/acheiaventura-assets/';
 export const logo = A + 'achei-aventura-logo.png';
@@ -29,4 +23,3 @@ export const fichas = {
     roteiro: ['Saída · Sociedade Concórdia', 'Casa Sander · 9 Colônias', 'Estradas rurais', 'Mercado Cisne · Pinhal Alto', 'Chegada · Sociedade Concórdia']
   }
 };
-export const roteiroPadrao = ['Saída · Praça das Flores', 'Estrada da Linha Imperial', 'Mirante das Araucárias', 'Casa do Colono', 'Chegada · Centro'];
