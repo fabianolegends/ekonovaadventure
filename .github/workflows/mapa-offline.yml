@@ -1,0 +1,43 @@
+# Gera o mapa de fundo offline (recorte do Protomaps / OpenStreetMap) das rotas de Nova Petrópolis.
+# Roda quando este arquivo muda na branch abaixo. Para atualizar o mapa, rode de novo pela aba Actions.
+name: Mapa offline
+on:
+  workflow_dispatch:
+  push:
+    branches: [achei-aventura-navegacao-offline]
+    paths: [.github/workflows/mapa-offline.yml]
+permissions:
+  contents: write
+jobs:
+  mapa:
+    runs-on: ubuntu-latest
+    env:
+      VERSAO: "1.31.2"
+      BBOX: "-51.15,-29.45,-50.98,-29.27"
+      SAIDA: public/acheiaventura-assets/app/navegar/mapas/serra.pmtiles
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar a ferramenta pmtiles
+        run: |
+          curl -fsSL "https://github.com/protomaps/go-pmtiles/releases/download/v${VERSAO}/go-pmtiles_${VERSAO}_Linux_x86_64.tar.gz" -o /tmp/pm.tgz
+          tar -xzf /tmp/pm.tgz -C /tmp pmtiles
+      - name: Recortar o mapa
+        run: |
+          for i in $(seq 1 14); do
+            URL="https://build.protomaps.com/$(date -u -d "-$i day" +%Y%m%d).pmtiles"
+            if /tmp/pmtiles extract "$URL" /tmp/serra.pmtiles --bbox="$BBOX"; then break; fi
+            rm -f /tmp/serra.pmtiles
+          done
+          test -s /tmp/serra.pmtiles
+          /tmp/pmtiles verify /tmp/serra.pmtiles
+          test "$(stat -c %s /tmp/serra.pmtiles)" -lt 60000000
+          mv /tmp/serra.pmtiles "$SAIDA"
+          ls -lh "$SAIDA"
+      - name: Gravar na branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$SAIDA"
+          git diff --cached --quiet && exit 0
+          git commit -m "Atualiza o mapa offline"
+          git push

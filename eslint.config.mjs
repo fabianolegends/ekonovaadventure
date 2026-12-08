@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "acheiaventura-app/**",
+    "mobile/**",
+    "public/acheiaventura-assets/**",
   ]),
 ]);
 
